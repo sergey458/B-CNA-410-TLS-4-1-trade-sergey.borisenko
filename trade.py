@@ -25,10 +25,12 @@ class Bot:
                 self.botState.update_game(tmp[2], tmp[3])
         if tmp[0] == "action":
             # This won't work every time, but it works sometimes!
+            #curve.append(current_closing_price)
             dollars = self.botState.stacks["USDT"]
             current_closing_price = self.botState.charts["USDT_BTC"].closes[-1]
             affordable = dollars / current_closing_price
             print(f'My stacks are {dollars}. The current closing price is {current_closing_price}. So I can afford {affordable}', file=sys.stderr)
+            #print(f'sergey {curve}', file=sys.stderr)
             if dollars < 100:
                 print("no_moves", flush=True)
             else:
