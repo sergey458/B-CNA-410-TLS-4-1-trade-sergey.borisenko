@@ -16,41 +16,68 @@ class Bot:
                 continue
             self.parse(reading)
 
+
+    def print_general_information(self):
+        print(f'timeBank: {self.botState.timeBank} ?', file=sys.stderr)
+        print(f'maxTimeBank: {self.botState.maxTimeBank} ?', file=sys.stderr)
+        print(f'timePerMove: {self.botState.timePerMove} ?', file=sys.stderr)
+        print(f'candleInterval: {self.botState.candleInterval} (augmente date)', file=sys.stderr)
+        print(f'candleFormat: {self.botState.candleFormat}', file=sys.stderr)
+        print('date = liste de toutes les dates (augmente cheque tour)', file=sys.stderr)
+        print('high = on s en fou', file=sys.stderr)
+        print('low = on s en fou', file=sys.stderr)
+        print('open = on s en fou', file=sys.stderr)
+        print('close = prix actuel', file=sys.stderr)
+        print('volume = on sen fou', file=sys.stderr)
+        print(f'candlesTotal: {self.botState.candlesTotal} fin', file=sys.stderr)
+        print(f'candlesGiven: {self.botState.candlesGiven} début', file=sys.stderr)
+        print(f'initialStack: {self.botState.initialStack}$', file=sys.stderr)
+        print(f'transactionFee: {self.botState.transactionFee}', file=sys.stderr)
+
+    def print_market_now(self):
+        print(f'##########################################################################################################################################', file=sys.stderr)
+        print(f'date: {self.botState.date}', file=sys.stderr)
+        print(f'stacks: {self.botState.stacks} (portefeille)', file=sys.stderr)
+        print(f'charts: {self.botState.charts}', file=sys.stderr)
+        # beaucoup de inutile
+        ###print(f'     BTC_ETH: {self.botState.charts["BTC_ETH"].dates}', file=sys.stderr)
+        #print(f'              {self.botState.charts["BTC_ETH"].highs}', file=sys.stderr)
+        #print(f'              {self.botState.charts["BTC_ETH"].lows}', file=sys.stderr)
+        #print(f'              {self.botState.charts["BTC_ETH"].opens}', file=sys.stderr)
+        ###print(f'              {self.botState.charts["BTC_ETH"].closes}', file=sys.stderr)
+        #print(f'              {self.botState.charts["BTC_ETH"].volumes}', file=sys.stderr)
+        ###print(f'     USDT_ETH: {self.botState.charts["USDT_ETH"].dates}', file=sys.stderr)
+        #print(f'              {self.botState.charts["USDT_ETH"].highs}', file=sys.stderr)
+        #print(f'              {self.botState.charts["USDT_ETH"].lows}', file=sys.stderr)
+        #print(f'              {self.botState.charts["USDT_ETH"].opens}', file=sys.stderr)
+        ###print(f'              {self.botState.charts["USDT_ETH"].closes}', file=sys.stderr)
+        #print(f'              {self.botState.charts["USDT_ETH"].volumes}', file=sys.stderr)
+        ###print(f'     USDT_BTC: {self.botState.charts["USDT_BTC"].dates}', file=sys.stderr)
+        #print(f'              {self.botState.charts["USDT_BTC"].highs}', file=sys.stderr)
+        #print(f'              {self.botState.charts["USDT_BTC"].lows}', file=sys.stderr)
+        #print(f'              {self.botState.charts["USDT_BTC"].opens}', file=sys.stderr)
+        ###print(f'              {self.botState.charts["USDT_BTC"].closes}', file=sys.stderr)
+        #print(f'              {self.botState.charts["USDT_BTC"].volumes}', file=sys.stderr)
+
+
     def parse(self, info: str):
         tmp = info.split(" ")
         if tmp[0] == "settings":
             self.botState.update_settings(tmp[1], tmp[2])
+            self.print_general_information()
         if tmp[0] == "update":
             if tmp[1] == "game":
                 self.botState.update_game(tmp[2], tmp[3])
         if tmp[0] == "action":
             # This won't work every time, but it works sometimes!
-            #curve.append(current_closing_price)
             dollars = self.botState.stacks["USDT"]
             current_closing_price = self.botState.charts["USDT_BTC"].closes[-1]
             affordable = dollars / current_closing_price
-            print(f'My stacks are {dollars}. The current closing price is {current_closing_price}. So I can afford {affordable}', file=sys.stderr)
-            print(f'##########################################################################################################################################', file=sys.stderr)
-            #print(self.botState.datesA, file=sys.stderr)
-            # print(self.botState.opens, file=sys.stderr)
-            # print(self.botState.highs, file=sys.stderr)
-            # print(self.botState.lows, file=sys.stderr)
-            # print(self.botState.closes, file=sys.stderr)
-            # print(self.botState.volumes, file=sys.stderr)
-            # print(self.botState.indicators, file=sys.stderr)
 
-            print(self.botState.timeBank, file=sys.stderr)
-            print(self.botState.maxTimeBank, file=sys.stderr)
-            print(self.botState.timePerMove, file=sys.stderr)
-            print(self.botState.candleInterval, file=sys.stderr)
-            print(self.botState.candleFormat, file=sys.stderr)
-            print(self.botState.candlesTotal, file=sys.stderr)
-            print(self.botState.candlesGiven, file=sys.stderr)
-            print(self.botState.initialStack, file=sys.stderr)
-            print(self.botState.transactionFee, file=sys.stderr)
-            print(self.botState.date, file=sys.stderr)
-            print(self.botState.stacks, file=sys.stderr)
-            print(self.botState.charts, file=sys.stderr)
+
+            print(f'My stacks are {dollars}. The current closing price is {current_closing_price}. So I can afford {affordable}', file=sys.stderr)
+            self.print_market_now()
+
 
             if dollars < 100:
                 print("no_moves", flush=True)
@@ -115,18 +142,11 @@ class BotState:
         self.date = 0
         self.stacks = dict()
         self.charts = dict()
-        # self.datesA = []
-        # self.opensA = []
-        # self.highsA = []
-        # self.lowsA = []
-        # self.closesA = []
-        # self.volumesA = []
 
     def update_chart(self, pair: str, new_candle_str: str):
         if not (pair in self.charts):
             self.charts[pair] = Chart()
         new_candle_obj = Candle(self.candleFormat, new_candle_str)
-        #self.datesA = self.charts[pair].dates
         self.charts[pair].add_candle(new_candle_obj)
 
     def update_stack(self, key: str, value: float):
