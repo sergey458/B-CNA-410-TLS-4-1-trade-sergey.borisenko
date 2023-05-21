@@ -14,7 +14,7 @@ class Bot:
             reading = input()
             if len(reading) == 0:
                 continue
-            self.parse(reading)
+            self.parse(reading)       
 
 
     def print_general_information(self):
@@ -36,10 +36,11 @@ class Bot:
 
     def print_market_now(self):
         print(f'##########################################################################################################################################', file=sys.stderr)
+        print(f'---------------    Market    -----------------------', file=sys.stderr)
         print(f'date: {self.botState.date}', file=sys.stderr)
         print(f'stacks: {self.botState.stacks} (portefeille)', file=sys.stderr)
         print(f'charts: {self.botState.charts}', file=sys.stderr)
-        # beaucoup de inutile
+        # debug
         ###print(f'     BTC_ETH: {self.botState.charts["BTC_ETH"].dates}', file=sys.stderr)
         #print(f'              {self.botState.charts["BTC_ETH"].highs}', file=sys.stderr)
         #print(f'              {self.botState.charts["BTC_ETH"].lows}', file=sys.stderr)
@@ -56,8 +57,90 @@ class Bot:
         #print(f'              {self.botState.charts["USDT_BTC"].highs}', file=sys.stderr)
         #print(f'              {self.botState.charts["USDT_BTC"].lows}', file=sys.stderr)
         #print(f'              {self.botState.charts["USDT_BTC"].opens}', file=sys.stderr)
-        ###print(f'              {self.botState.charts["USDT_BTC"].closes}', file=sys.stderr)
+        #print(f'              {self.botState.charts["USDT_BTC"].closes}', file=sys.stderr)
         #print(f'              {self.botState.charts["USDT_BTC"].volumes}', file=sys.stderr)
+
+    def print_our_indicators(self):
+        print(f'-------------------     Indicators     -------------------', file=sys.stderr)
+        print(f'counter: {self.botState.counter}', file=sys.stderr)
+        print(f'counter: {self.botState.waitToEnoughData}', file=sys.stderr)
+        print(f'totalMinusFromStart: {self.botState.totalMinusFromStart}', file=sys.stderr)
+        print(f'totalPlusFromStart: {self.botState.totalPlusFromStart}', file=sys.stderr)
+
+        print(f'last10Moves: {self.botState.last10Moves}', file=sys.stderr)
+        print(f'averageLast10Moves10: {self.botState.averageLast10Moves10}', file=sys.stderr)
+
+        if (self.botState.goDownGlobaly == True):
+            print(f'goDownGlobaly: {self.botState.goDownGlobaly}', file=sys.stderr)
+        if (self.botState.goUpGlobaly == True):
+            print(f'goUpGlobaly: {self.botState.goUpGlobaly}', file=sys.stderr)
+        if (self.botState.goConstatGlobaly == True):
+            print(f'goConstatGlobaly: {self.botState.goConstatGlobaly}', file=sys.stderr)
+
+
+    def get_data_needed(self):
+        dollars = self.botState.stacks["USDT"]
+        current_closing_price = self.botState.charts["USDT_BTC"].closes[-1]
+        #affordable = dollars / current_closing_price
+        #print(f'My stacks are {dollars}. The current closing price is {current_closing_price}. So I can afford {affordable}', file=sys.stderr)
+        ###############################      Gagner sur l'augmentation globale       ##############################################################
+        # récupérer la chute ou l'augmentation
+        if (current_closing_price < self.botState.charts["USDT_BTC"].closes[-2]):
+            self.botState.totalMinusFromStart += abs(current_closing_price - self.botState.charts["USDT_BTC"].closes[-2])
+        elif (current_closing_price > self.botState.charts["USDT_BTC"].closes[-2]):
+            self.botState.totalPlusFromStart += current_closing_price - self.botState.charts["USDT_BTC"].closes[-2]
+        # déterminer si la courbe monte ou descend
+        if (self.botState.waitToEnoughData >= (self.botState.candlesTotal - self.botState.candlesGiven) / 3):
+            self.botState.goDownGlobaly = False
+            self.botState.goUpGlobaly = False
+            self.botState.goConstantGlobaly = False
+            if (1.10 > self.botState.totalMinusFromStart / self.botState.totalPlusFromStart >= 0.90):
+                self.botState.goConstatGlobaly = True
+            elif (0.90 > self.botState.totalMinusFromStart / self.botState.totalPlusFromStart):
+                self.botState.goDownGlobaly = True
+            elif (self.botState.totalMinusFromStart / self.botState.totalPlusFromStart > 1.10):
+                self.botState.goUpGlobaly = True
+            self.botState.waitToEnoughData = 0.0
+        ###############################        Gagner sur des petites hausses     ##############################################################
+        self.botState.last10Moves.append(current_closing_price - self.botState.charts["USDT_BTC"].closes[-2])
+        if (len(self.botState.last10Moves) > 10):
+            del self.botState.last10Moves[0]
+        if (len(self.botState.last10Moves) >= 10):
+            self.botState.averageLast10Moves10.append(sum(self.botState.last10Moves))
+            
+        if (len(self.botState.averageLast10Moves10) > 10):
+            del self.botState.averageLast10Moves10[0]
+        self.botState.waitToEnoughData += 1.0
+        self.botState.counter += 1
+
+
+    def make_decision_buy_or_sell(self):
+        dollars = self.botState.stacks["USDT"]
+        BTC = self.botState.stacks["BTC"]
+        current_closing_price = self.botState.charts["USDT_BTC"].closes[-1]
+        affordable = dollars / current_closing_price
+        buy = False
+        sell = False
+        #affordable = affordable
+
+        if (len(self.botState.averageLast10Moves10) >= 10 and sum(self.botState.averageLast10Moves10) <= 0):
+            sell = True
+        else:
+            sell = False
+        if (len(self.botState.averageLast10Moves10) >= 10 and sum(self.botState.averageLast10Moves10[8:10]) / abs(sum(self.botState.averageLast10Moves10[0:8])) >= 0.3):
+            buy = True
+        else:
+            buy = False
+
+
+        #if (sell == True and BTC > 0):
+        #    print(f'sell USDT_BTC {affordable}', flush=True)
+        #    return
+        if (buy == True and dollars > 10):
+            print(f'buy USDT_BTC {affordable}', flush=True)
+            return
+        print("no_moves", flush=True)
+
 
 
     def parse(self, info: str):
@@ -69,20 +152,15 @@ class Bot:
             if tmp[1] == "game":
                 self.botState.update_game(tmp[2], tmp[3])
         if tmp[0] == "action":
-            # This won't work every time, but it works sometimes!
-            dollars = self.botState.stacks["USDT"]
-            current_closing_price = self.botState.charts["USDT_BTC"].closes[-1]
-            affordable = dollars / current_closing_price
-
-
-            print(f'My stacks are {dollars}. The current closing price is {current_closing_price}. So I can afford {affordable}', file=sys.stderr)
             self.print_market_now()
+            #if dollars < 100:
+            #    print("no_moves", flush=True)
+            #else:
+            #    print(f'buy USDT_BTC {0.5 * affordable}', flush=True)
+            self.get_data_needed()
+            self.print_our_indicators()
+            self.make_decision_buy_or_sell()
 
-
-            if dollars < 100:
-                print("no_moves", flush=True)
-            else:
-                print(f'buy USDT_BTC {0.5 * affordable}', flush=True)
 
 
 class Candle:
@@ -142,6 +220,18 @@ class BotState:
         self.date = 0
         self.stacks = dict()
         self.charts = dict()
+
+        self.goDownGlobaly = False
+        self.goUpGlobaly = False
+        self.goConstatGlobaly = False
+        self.totalMinusFromStart = 0
+        self.totalPlusFromStart = 0
+
+        self.last10Moves = []
+        self.averageLast10Moves10 = []
+
+        self.waitToEnoughData = 1.0
+        self.counter = 1
 
     def update_chart(self, pair: str, new_candle_str: str):
         if not (pair in self.charts):
