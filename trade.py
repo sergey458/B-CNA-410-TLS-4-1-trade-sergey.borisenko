@@ -4,6 +4,7 @@
 __version__ = "1.0"
 
 import sys
+from datetime import datetime
 
 #A FAIRE
 #CHECKER SI RENTABLE AVEC LES FRAIS DE TRASAC
@@ -42,7 +43,8 @@ class Bot:
     def print_market_now(self):
         print(f'##########################################################################################################################################', file=sys.stderr)
         print(f'---------------    Market    -----------------------', file=sys.stderr)
-        print(f'date: {self.botState.date}', file=sys.stderr)
+        d = datetime.fromtimestamp(self.botState.date, tz = None)
+        print(f'date: {d}', file=sys.stderr)
         print(f'stacks: {self.botState.stacks} (portefeille)', file=sys.stderr)
         print(f'charts: {self.botState.charts}', file=sys.stderr)
         # debug
@@ -71,7 +73,6 @@ class Bot:
         print(f'waitTOEnoughData: {self.botState.waitToEnoughData}', file=sys.stderr)
         print(f'totalMinusFromStart: {self.botState.totalMinusFromStart}', file=sys.stderr)
         print(f'totalPlusFromStart: {self.botState.totalPlusFromStart}', file=sys.stderr)
-        print(f'profit: {self.botState.profit}', file=sys.stderr)
 
         #print(f'last10Moves: {self.botState.last10Moves}', file=sys.stderr)
         #print(f'averageLast10Moves10: {self.botState.averageLast10Moves10}', file=sys.stderr)
@@ -100,11 +101,11 @@ class Bot:
             self.botState.goDownGlobaly = False
             self.botState.goUpGlobaly = False
             self.botState.goConstantGlobaly = False
-            if (1.10 > self.botState.totalMinusFromStart / self.botState.totalPlusFromStart >= 0.90):
+            if (1.05 > self.botState.totalMinusFromStart / self.botState.totalPlusFromStart >= 0.95):
                 self.botState.goConstatGlobaly = True
-            elif (0.90 > self.botState.totalMinusFromStart / self.botState.totalPlusFromStart):
+            elif (0.95 > self.botState.totalMinusFromStart / self.botState.totalPlusFromStart):
                 self.botState.goDownGlobaly = True
-            elif (self.botState.totalMinusFromStart / self.botState.totalPlusFromStart > 1.10):
+            elif (self.botState.totalMinusFromStart / self.botState.totalPlusFromStart > 1.05):
                 self.botState.goUpGlobaly = True
             self.botState.waitToEnoughData = 0.0
         ###############################        Gagner sur des petites hausses     ##############################################################
@@ -129,7 +130,7 @@ class Bot:
         sell = False
         #affordable = affordable
 
-        if (len(self.botState.averageLast10Moves10) >= 10 and sum(self.botState.averageLast10Moves10) <= 0):
+        if (len(self.botState.averageLast10Moves10) >= 10 and abs(sum(self.botState.averageLast10Moves10[8:10])) / sum(self.botState.averageLast10Moves10[0:8]) >= 0.3 and BTC != 0):
             sell = True
         else:
             sell = False
@@ -138,20 +139,24 @@ class Bot:
         else:
             buy = False
         if (sell == True and BTC > 0):
+            print(f'**************', file=sys.stderr)
             print(f'[SELL]', file=sys.stderr)
             print(f'sellPrise: {current_closing_price}', file=sys.stderr)
             print(f'buyPrise: {self.botState.buyPrise}', file=sys.stderr)
             print(f'last10Moves: {self.botState.last10Moves}', file=sys.stderr)
             print(f'averageLast10Moves10: {self.botState.averageLast10Moves10}', file=sys.stderr)
             print(f'sell USDT_BTC {BTC}', flush=True)
-            self.botState.profit += self.botState.buyPrise - current_closing_price
+            print(f'**************', file=sys.stderr)
+            self.botState.profit += (current_closing_price - self.botState.buyPrise) * 0.20
             return
         if (buy == True and dollars > 10):
+            print(f'**************', file=sys.stderr)
             print(f'[BUY]', file=sys.stderr)
             print(f'buyPrise: {current_closing_price}', file=sys.stderr)
             print(f'last10Moves: {self.botState.last10Moves}', file=sys.stderr)
             print(f'averageLast10Moves10: {self.botState.averageLast10Moves10}', file=sys.stderr)
             print(f'buy USDT_BTC {affordable}', flush=True)
+            print(f'**************', file=sys.stderr)
             self.botState.buyPrise = current_closing_price
             return
         print("no_moves", flush=True)
@@ -175,6 +180,7 @@ class Bot:
             self.get_data_needed()
             self.print_our_indicators()
             self.make_decision_buy_or_sell()
+            print(f'profit: {self.botState.profit}', file=sys.stderr)
 
 
 
