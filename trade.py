@@ -130,14 +130,22 @@ class Bot:
         sell = False
         #affordable = affordable
 
-        if (len(self.botState.averageLast10Moves10) >= 10 and abs(sum(self.botState.averageLast10Moves10[8:10])) / sum(self.botState.averageLast10Moves10[0:8]) >= 0.3 and BTC != 0):
-            sell = True
+        if (len(self.botState.averageLast10Moves10) >= 10 and sum(self.botState.averageLast10Moves10[8:10]) < 0):
+            if (abs(sum(self.botState.averageLast10Moves10[8:10])) / abs(sum(self.botState.averageLast10Moves10[0:8])) >= 0.3 and BTC != 0):
+                sell = True
+            else:
+                sell = False
         else:
             sell = False
-        if (len(self.botState.averageLast10Moves10) >= 10 and sum(self.botState.averageLast10Moves10[8:10]) / abs(sum(self.botState.averageLast10Moves10[0:8])) >= 0.3):
-            buy = True
+
+        if (len(self.botState.averageLast10Moves10) >= 10 and sum(self.botState.averageLast10Moves10[8:10]) > 0 and sum(self.botState.averageLast10Moves10[0:8]) < 0):
+                if (sum(self.botState.averageLast10Moves10[8:10]) / abs(sum(self.botState.averageLast10Moves10[0:8])) >= 0.3):
+                    buy = True
+                else:
+                    buy = False
         else:
             buy = False
+
         if (sell == True and BTC > 0):
             print(f'**************', file=sys.stderr)
             print(f'[SELL]', file=sys.stderr)
