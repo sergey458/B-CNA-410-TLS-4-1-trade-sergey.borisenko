@@ -131,7 +131,7 @@ class Bot:
         #affordable = affordable
 
         if (len(self.botState.averageLast10Moves10) >= 10 and sum(self.botState.averageLast10Moves10[8:10]) < 0):
-            if (abs(sum(self.botState.averageLast10Moves10[8:10])) / abs(sum(self.botState.averageLast10Moves10[0:8])) >= 0.3 and BTC != 0):
+            if (abs(sum(self.botState.averageLast10Moves10[8:10])) / abs(sum(self.botState.averageLast10Moves10[0:8])) >= 0.05 and BTC != 0):    # 0.3 est devenu 0.1
                 sell = True
             else:
                 sell = False
@@ -148,21 +148,22 @@ class Bot:
 
         if (sell == True and BTC > 0):
             print(f'**************', file=sys.stderr)
-            print(f'[SELL]', file=sys.stderr)
-            print(f'sellPrise: {current_closing_price}', file=sys.stderr)
-            print(f'buyPrise: {self.botState.buyPrise}', file=sys.stderr)
-            print(f'last10Moves: {self.botState.last10Moves}', file=sys.stderr)
-            print(f'averageLast10Moves10: {self.botState.averageLast10Moves10}', file=sys.stderr)
+            print(f'** {self.botState.counterBuySell}[SELL]', file=sys.stderr)
+            print(f'** sellPrise: {current_closing_price}', file=sys.stderr)
+            print(f'** buyPrise: {self.botState.buyPrise}', file=sys.stderr)
+            print(f'** last10Moves: {self.botState.last10Moves}', file=sys.stderr)
+            print(f'** averageLast10Moves10: {self.botState.averageLast10Moves10}', file=sys.stderr)
             print(f'sell USDT_BTC {BTC}', flush=True)
             print(f'**************', file=sys.stderr)
             self.botState.profit += (current_closing_price - self.botState.buyPrise) * 0.20
+            self.botState.counterBuySell += 1
             return
         if (buy == True and dollars > 10):
-            print(f'**************', file=sys.stderr)
-            print(f'[BUY]', file=sys.stderr)
-            print(f'buyPrise: {current_closing_price}', file=sys.stderr)
-            print(f'last10Moves: {self.botState.last10Moves}', file=sys.stderr)
-            print(f'averageLast10Moves10: {self.botState.averageLast10Moves10}', file=sys.stderr)
+            print(f'***************', file=sys.stderr)
+            print(f'** {self.botState.counterBuySell}[BUY]', file=sys.stderr)
+            print(f'** buyPrise: {current_closing_price}', file=sys.stderr)
+            print(f'** last10Moves: {self.botState.last10Moves}', file=sys.stderr)
+            print(f'** averageLast10Moves10: {self.botState.averageLast10Moves10}', file=sys.stderr)
             print(f'buy USDT_BTC {affordable}', flush=True)
             print(f'**************', file=sys.stderr)
             self.botState.buyPrise = current_closing_price
@@ -266,6 +267,7 @@ class BotState:
 
         self.waitToEnoughData = 1.0
         self.counter = 1
+        self.counterBuySell = 1
 
     def update_chart(self, pair: str, new_candle_str: str):
         if not (pair in self.charts):
