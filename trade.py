@@ -110,12 +110,14 @@ class Bot:
             self.botState.waitToEnoughData = 0.0
         ###############################        Gagner sur des petites hausses     ##############################################################
         self.botState.last10Moves.append(current_closing_price - self.botState.charts["USDT_BTC"].closes[-2])
-        if (len(self.botState.last10Moves) > 10):
+        self.botState.last10BTCprices.append(self.botState.charts["USDT_BTC"].closes[-1])
+        if (len(self.botState.last10Moves) > 4):
             del self.botState.last10Moves[0]
-        if (len(self.botState.last10Moves) >= 10):
+            del self.botState.last10BTCprices[0]
+        if (len(self.botState.last10Moves) >= 4):
             self.botState.averageLast10Moves10.append(sum(self.botState.last10Moves))
             
-        if (len(self.botState.averageLast10Moves10) > 10):
+        if (len(self.botState.averageLast10Moves10) > 9):
             del self.botState.averageLast10Moves10[0]
         self.botState.waitToEnoughData += 1.0
         self.botState.counter += 1
@@ -130,21 +132,52 @@ class Bot:
         sell = False
         #affordable = affordable
 
-        if (len(self.botState.averageLast10Moves10) >= 10 and sum(self.botState.averageLast10Moves10[8:10]) < 0):
-            if (abs(sum(self.botState.averageLast10Moves10[8:10])) / abs(sum(self.botState.averageLast10Moves10[0:8])) >= 0.05 and BTC != 0):    # 0.3 est devenu 0.1
+        if (len(self.botState.averageLast10Moves10) >= 9 and self.botState.averageLast10Moves10[8] < 0):
+            if (abs(self.botState.averageLast10Moves10[8]) / abs(sum(self.botState.averageLast10Moves10[0:8])) >= 0.3 and BTC != 0):    # 0.3 est devenu 0.1
                 sell = True
             else:
                 sell = False
         else:
             sell = False
 
-        if (len(self.botState.averageLast10Moves10) >= 10 and sum(self.botState.averageLast10Moves10[8:10]) > 0 and sum(self.botState.averageLast10Moves10[0:8]) < 0):
-                if (sum(self.botState.averageLast10Moves10[8:10]) / abs(sum(self.botState.averageLast10Moves10[0:8])) >= 0.3):
+        # if (len(self.botState.averageLast10Moves10) >= 9 and self.botState.averageLast10Moves10[8] > 0 and sum(self.botState.averageLast10Moves10[0:8]) > 0):
+        #         if (2.0 > self.botState.averageLast10Moves10[8] / abs(sum(self.botState.averageLast10Moves10[0:8])) >= 0.9):
+        #             buy = True
+        #         else:
+        #             buy = False
+        # else:
+        #     buy = False
+
+        if (len(self.botState.averageLast10Moves10) >= 9 and self.botState.averageLast10Moves10[8] > 0 and sum(self.botState.averageLast10Moves10[0:8]) < 0):
+                if (self.botState.averageLast10Moves10[8] / abs(sum(self.botState.averageLast10Moves10[0:8])) >= 0.6 and self.botState.last10Moves[-1]/current_closing_price > 0.01):
                     buy = True
                 else:
                     buy = False
         else:
             buy = False
+        # if (len(self.botState.averageLast10Moves10) >= 13 and self.botState.averageLast10Moves10[12] < 0):
+        #     if (abs(self.botState.averageLast10Moves10[12]) / abs(sum(self.botState.averageLast10Moves10[0:12])) >= 0.15 and BTC != 0):    # 0.3 est devenu 0.1
+        #         sell = True
+        #     else:
+        #         sell = False
+        # else:
+        #     sell = False
+
+        # if (len(self.botState.averageLast10Moves10) >= 13 and self.botState.averageLast10Moves10[12] > 0 and sum(self.botState.averageLast10Moves10[0:12]) > 0):
+        #         if (2.0 > self.botState.averageLast10Moves10[12] / abs(sum(self.botState.averageLast10Moves10[0:12])) >= 0.9):
+        #             buy = True
+        #         else:
+        #             buy = False
+        # else:
+        #     buy = False
+
+        # if (len(self.botState.averageLast10Moves10) >= 13 and self.botState.averageLast10Moves10[12] > 0 and sum(self.botState.averageLast10Moves10[0:12]) < 0):
+        #         if (self.botState.averageLast10Moves10[12] / abs(sum(self.botState.averageLast10Moves10[0:12])) >= 0.6):
+        #             buy = True
+        #         else:
+        #             buy = False
+        # else:
+        #     buy = False
 
         if (sell == True and BTC > 0):
             print(f'**************', file=sys.stderr)
@@ -152,10 +185,14 @@ class Bot:
             print(f'** sellPrise: {current_closing_price}', file=sys.stderr)
             print(f'** buyPrise: {self.botState.buyPrise}', file=sys.stderr)
             print(f'** last10Moves: {self.botState.last10Moves}', file=sys.stderr)
+            print(f'** last10BTCprices: {self.botState.last10BTCprices}', file=sys.stderr)
             print(f'** averageLast10Moves10: {self.botState.averageLast10Moves10}', file=sys.stderr)
             print(f'sell USDT_BTC {BTC}', flush=True)
             print(f'**************', file=sys.stderr)
-            self.botState.profit += (current_closing_price - self.botState.buyPrise) * 0.20
+            if (current_closing_price/self.botState.buyPrise > 1):
+                self.botState.profit += 1000 * (1 + (current_closing_price/self.botState.buyPrise - 1) * 0.80) - 1000
+            else:
+                self.botState.profit += 1000 * (1 + (current_closing_price/self.botState.buyPrise - 1) * 0.20 + (current_closing_price/self.botState.buyPrise - 1)) - 1000
             self.botState.counterBuySell += 1
             return
         if (buy == True and dollars > 10):
@@ -163,6 +200,7 @@ class Bot:
             print(f'** {self.botState.counterBuySell}[BUY]', file=sys.stderr)
             print(f'** buyPrise: {current_closing_price}', file=sys.stderr)
             print(f'** last10Moves: {self.botState.last10Moves}', file=sys.stderr)
+            print(f'** last10BTCprices: {self.botState.last10BTCprices}', file=sys.stderr)
             print(f'** averageLast10Moves10: {self.botState.averageLast10Moves10}', file=sys.stderr)
             print(f'buy USDT_BTC {affordable}', flush=True)
             print(f'**************', file=sys.stderr)
@@ -260,6 +298,7 @@ class BotState:
         self.totalPlusFromStart = 0
 
         self.last10Moves = []
+        self.last10BTCprices = []
         self.averageLast10Moves10 = []
 
         self.buyPrise = 0.0
