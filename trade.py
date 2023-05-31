@@ -86,12 +86,10 @@ class Bot:
 
 
     def get_data_needed(self):
+        somme_evolutions = 0
         dollars = self.botState.stacks["USDT"]
         current_closing_price = self.botState.charts["USDT_BTC"].closes[-1]
-        #affordable = dollars / current_closing_price
-        #print(f'My stacks are {dollars}. The current closing price is {current_closing_price}. So I can afford {affordable}', file=sys.stderr)
-        ###############################      Gagner sur l'augmentation globale       ##############################################################
-        # récupérer la chute ou l'augmentation
+
         if (current_closing_price < self.botState.charts["USDT_BTC"].closes[-2]):
             self.botState.totalMinusFromStart += abs(current_closing_price - self.botState.charts["USDT_BTC"].closes[-2])
         elif (current_closing_price > self.botState.charts["USDT_BTC"].closes[-2]):
@@ -119,6 +117,18 @@ class Bot:
             del self.botState.averageLast10Moves10[0]
         self.botState.waitToEnoughData += 1.0
         self.botState.counter += 1
+        
+        print(f'current_closing_price: {current_closing_price}', file=sys.stderr)
+        self.botState.last5Moves.append(current_closing_price)
+        if (len(self.botState.last5Moves) > 5):
+            del self.botState.last5Moves[0]
+        for valeur in self.botState.last5Moves[1:]:
+            evolution = (valeur - self.botState.last5Moves[0]) / self.botState.last5Moves[0] * 100
+            somme_evolutions += evolution
+        if (len(self.botState.last5Moves) > 4):
+            moyenne_evolution = somme_evolutions / (len(self.botState.last5Moves) - 1)
+            print(f'moyenne_evolution: {moyenne_evolution}', file=sys.stderr)
+            self.botState.moyenneEvolution = moyenne_evolution
 
 
     def make_decision_buy_or_sell(self):
@@ -130,19 +140,13 @@ class Bot:
         sell = False
         #affordable = affordable
 
-        if (len(self.botState.averageLast10Moves10) >= 10 and sum(self.botState.averageLast10Moves10[8:10]) < 0):
-            if (abs(sum(self.botState.averageLast10Moves10[8:10])) / abs(sum(self.botState.averageLast10Moves10[0:8])) >= 0.05 and BTC != 0):    # 0.3 est devenu 0.1
-                sell = True
-            else:
-                sell = False
+        if (len(self.botState.last5Moves) >= 5 and self.botState.moyenneEvolution > 3):
+            sell = True
         else:
             sell = False
 
-        if (len(self.botState.averageLast10Moves10) >= 10 and sum(self.botState.averageLast10Moves10[8:10]) > 0 and sum(self.botState.averageLast10Moves10[0:8]) < 0):
-                if (sum(self.botState.averageLast10Moves10[8:10]) / abs(sum(self.botState.averageLast10Moves10[0:8])) >= 0.3):
-                    buy = True
-                else:
-                    buy = False
+        if (len(self.botState.last5Moves) >= 5 and self.botState.moyenneEvolution < -1):
+            buy = True
         else:
             buy = False
 
@@ -261,7 +265,10 @@ class BotState:
 
         self.last10Moves = []
         self.averageLast10Moves10 = []
+        self.last5Moves = []
+        self.averageLast10Moves = []
 
+        self.moyenneEvolution = 0.0
         self.buyPrise = 0.0
         self.profit = 0.0
 
