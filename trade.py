@@ -133,20 +133,51 @@ class Bot:
         #affordable = affordable
 
         if (len(self.botState.averageLast10Moves10) >= 9 and self.botState.averageLast10Moves10[8] < 0):
-            if (abs(self.botState.averageLast10Moves10[8]) / abs(sum(self.botState.averageLast10Moves10[0:8])) >= 0.15 and BTC != 0):    # 0.3 est devenu 0.1
+            if (abs(self.botState.averageLast10Moves10[8]) / abs(sum(self.botState.averageLast10Moves10[0:8])) >= 0.3 and BTC != 0):    # 0.3 est devenu 0.1
                 sell = True
             else:
                 sell = False
         else:
             sell = False
 
+        # if (len(self.botState.averageLast10Moves10) >= 9 and self.botState.averageLast10Moves10[8] > 0 and sum(self.botState.averageLast10Moves10[0:8]) > 0):
+        #         if (2.0 > self.botState.averageLast10Moves10[8] / abs(sum(self.botState.averageLast10Moves10[0:8])) >= 0.9):
+        #             buy = True
+        #         else:
+        #             buy = False
+        # else:
+        #     buy = False
+
         if (len(self.botState.averageLast10Moves10) >= 9 and self.botState.averageLast10Moves10[8] > 0 and sum(self.botState.averageLast10Moves10[0:8]) < 0):
-                if (self.botState.averageLast10Moves10[8] / abs(sum(self.botState.averageLast10Moves10[0:8])) >= 0.6):
+                if (self.botState.averageLast10Moves10[8] / abs(sum(self.botState.averageLast10Moves10[0:8])) >= 0.6 and self.botState.last10Moves[-1]/current_closing_price > 0.01):
                     buy = True
                 else:
                     buy = False
         else:
             buy = False
+        # if (len(self.botState.averageLast10Moves10) >= 13 and self.botState.averageLast10Moves10[12] < 0):
+        #     if (abs(self.botState.averageLast10Moves10[12]) / abs(sum(self.botState.averageLast10Moves10[0:12])) >= 0.15 and BTC != 0):    # 0.3 est devenu 0.1
+        #         sell = True
+        #     else:
+        #         sell = False
+        # else:
+        #     sell = False
+
+        # if (len(self.botState.averageLast10Moves10) >= 13 and self.botState.averageLast10Moves10[12] > 0 and sum(self.botState.averageLast10Moves10[0:12]) > 0):
+        #         if (2.0 > self.botState.averageLast10Moves10[12] / abs(sum(self.botState.averageLast10Moves10[0:12])) >= 0.9):
+        #             buy = True
+        #         else:
+        #             buy = False
+        # else:
+        #     buy = False
+
+        # if (len(self.botState.averageLast10Moves10) >= 13 and self.botState.averageLast10Moves10[12] > 0 and sum(self.botState.averageLast10Moves10[0:12]) < 0):
+        #         if (self.botState.averageLast10Moves10[12] / abs(sum(self.botState.averageLast10Moves10[0:12])) >= 0.6):
+        #             buy = True
+        #         else:
+        #             buy = False
+        # else:
+        #     buy = False
 
         if (sell == True and BTC > 0):
             print(f'**************', file=sys.stderr)
