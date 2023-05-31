@@ -146,13 +146,15 @@ class Bot:
         sell = False
         #affordable = affordable
 
-        if (self.botState.moyenneEvolution < -2.5 and self.botState.moyenneEvolution10 > 0):
+        if (self.botState.moyenneEvolution < -2.5):
             sell = True
         else:
             sell = False
-        if (len(self.botState.last5Moves) >= 5 and len(self.botState.last10Moves) >= 5 and self.botState.moyenneEvolution > 2.5):
+        if (len(self.botState.last5Moves) >= 5 and len(self.botState.last10Moves) >= 5 and self.botState.moyenneEvolution10 < 0.5 and self.botState.moyenneEvolution > 2.5):
             buy = True
         else:
+            buy = False
+        if (dollars > 1050):
             buy = False
         if (sell == True and BTC > 0):
             print(f'**************', file=sys.stderr)
