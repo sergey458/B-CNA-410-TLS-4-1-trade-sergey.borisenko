@@ -62,6 +62,10 @@ class Bot:
                 self.botState.goUpGlobaly = True
             self.botState.waitToEnoughData = 0.0
         ###############################        Gagner sur des petites hausses     ##############################################################
+        self.botState.Slast10Moves.append(current_closing_price - self.botState.charts["USDT_BTC"].closes[-2])
+        if (len(self.botState.Slast10Moves) > 5):
+            del self.botState.Slast10Moves[0]
+
         self.botState.last5Moves.append(current_closing_price)
         if (len(self.botState.last5Moves) > 5):
             del self.botState.last5Moves[0]
@@ -92,19 +96,65 @@ class Bot:
         sell = False
         #affordable = affordable
 
-        if (self.botState.moyenneEvolution < -2.5):
-            sell = True
+
+        if (self.botState.Smethod == False and dollars < 1050 and self.botState.moyenneEvolution < -2.5):
+            self.botState.Fmethod = False
+            return (False, True)
         else:
             sell = False
-        if (len(self.botState.last5Moves) >= 5 and len(self.botState.last10Moves) >= 5 and self.botState.moyenneEvolution10 < 0.5 and self.botState.moyenneEvolution > 2.5):
-            buy = True
+        if (self.botState.Smethod == False and dollars < 1050 and len(self.botState.last5Moves) >= 5 and len(self.botState.last10Moves) >= 5 and self.botState.moyenneEvolution10 < 0.5 and self.botState.moyenneEvolution > 2.5):
+            self.botState.Fmethod = True
+            return (True, False)
         else:
             buy = False
-        if (dollars > 1050):
+
+
+        if (self.botState.Fmethod == False and len(self.botState.Slast10Moves) == 5 and self.botState.Slast10Moves[4] < 0 and sum(self.botState.Slast10Moves[0:4]) > 0):
+            if (abs(self.botState.Slast10Moves[4]) / sum(self.botState.Slast10Moves[0:4]) >= 0.2 and BTC != 0):
+                self.botState.Smethod = False
+                return (False, True)
+            else:
+                sell = False
+        else:
+            sell = False
+        if (self.botState.Fmethod == False and len(self.botState.Slast10Moves) == 5 and sum(self.botState.Slast10Moves[0:5]) < 0 and BTC != 0):
+            self.botState.Smethod = False
+            return (False, True)
+        else:
+            sell = False
+
+        if (self.botState.Fmethod == False and len(self.botState.Slast10Moves) == 5 and self.botState.Slast10Moves[4] > 0 and sum(self.botState.Slast10Moves[0:4]) > 0):
+            if (5.0 > self.botState.Slast10Moves[4] / abs(sum(self.botState.Slast10Moves[0:4])) >= 0.8 and abs(sum(self.botState.Slast10Moves[0:4]))/current_closing_price > 0.04):
+                self.botState.Smethod = True
+                return (True, False)
+            else:
+                buy = False
+        else:
             buy = False
+        if (self.botState.Fmethod == False and len(self.botState.Slast10Moves) == 5 and self.botState.Slast10Moves[4] > 0 and sum(self.botState.Slast10Moves[0:4]) < 0):
+            if (1.0 > self.botState.Slast10Moves[4] / abs(sum(self.botState.Slast10Moves[0:4])) >= 0.1 and abs(sum(self.botState.Slast10Moves[0:4]))/current_closing_price > 0.04):
+                self.botState.Smethod = True
+                return (True, False)
+            else:
+                buy = False
+        else:
+            buy = False
+        return (buy, sell)
+
+
+
+    def buy_or_sell(self, buy, sell):
+        dollars = self.botState.stacks["USDT"]
+        BTC = self.botState.stacks["BTC"]
+        current_closing_price = self.botState.charts["USDT_BTC"].closes[-1]
+        affordable = dollars / current_closing_price
+
         if (sell == True and BTC > 0):
             print(f'sell USDT_BTC {BTC}', flush=True)
-            self.botState.profit += (current_closing_price - self.botState.buyPrise) * 0.20
+            if (current_closing_price/self.botState.buyPrise > 1):
+                self.botState.profit += 1000 * (1 + (current_closing_price/self.botState.buyPrise - 1) * 0.80) - 1000
+            else:
+                self.botState.profit += 1000 * (1 + (current_closing_price/self.botState.buyPrise - 1) * 0.20 + (current_closing_price/self.botState.buyPrise - 1)) - 1000
             self.botState.counterBuySell += 1
             return
         if (buy == True and dollars > 10):
@@ -131,7 +181,8 @@ class Bot:
             #    print(f'buy USDT_BTC {0.5 * affordable}', flush=True)
             self.get_data_needed()
             self.print_our_indicators()
-            self.make_decision_buy_or_sell()
+            (buy, sell) = self.make_decision_buy_or_sell()
+            self.buy_or_sell(buy, sell)
 
 
 
@@ -202,9 +253,11 @@ class BotState:
         self.totalPlusFromStart = 0
 
         self.last10Moves = []
+        self.Slast10Moves = []
         self.averageLast10Moves10 = []
         self.last5Moves = []
         self.averageLast10Moves = []
+        
 
         self.highest = 0
         self.lowest = 99999999999999999999
@@ -212,6 +265,9 @@ class BotState:
         self.moyenneEvolution10 = 0.0
         self.buyPrise = 0.0
         self.profit = 0.0
+
+        self.Fmethod = False
+        self.Smethod = False
 
         self.waitToEnoughData = 1.0
         self.counter = 1
