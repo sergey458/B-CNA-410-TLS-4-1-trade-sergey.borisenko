@@ -20,69 +20,69 @@ class Bot:
             reading = input()
             if len(reading) == 0:
                 continue
-            self.parse(reading)  
+            self.parse(reading)
 
 
-    def print_general_information(self):
-        print(f'timeBank: {self.botState.timeBank} ?', file=sys.stderr)
-        print(f'maxTimeBank: {self.botState.maxTimeBank} ?', file=sys.stderr)
-        print(f'timePerMove: {self.botState.timePerMove} ?', file=sys.stderr)
-        print(f'candleInterval: {self.botState.candleInterval} (augmente date)', file=sys.stderr)
-        print(f'candleFormat: {self.botState.candleFormat}', file=sys.stderr)
-        print('date = liste de toutes les dates (augmente cheque tour)', file=sys.stderr)
-        print('high = on s en fou', file=sys.stderr)
-        print('low = on s en fou', file=sys.stderr)
-        print('open = on s en fou', file=sys.stderr)
-        print('close = prix actuel', file=sys.stderr)
-        print('volume = on sen fou', file=sys.stderr)
-        print(f'candlesTotal: {self.botState.candlesTotal} fin', file=sys.stderr)
-        print(f'candlesGiven: {self.botState.candlesGiven} début', file=sys.stderr)
-        print(f'initialStack: {self.botState.initialStack}$', file=sys.stderr)
-        print(f'transactionFee: {self.botState.transactionFee}', file=sys.stderr)
+    # def print_general_information(self):
+    #     print(f'timeBank: {self.botState.timeBank} ?', file=sys.stderr)
+    #     print(f'maxTimeBank: {self.botState.maxTimeBank} ?', file=sys.stderr)
+    #     print(f'timePerMove: {self.botState.timePerMove} ?', file=sys.stderr)
+    #     print(f'candleInterval: {self.botState.candleInterval} (augmente date)', file=sys.stderr)
+    #     print(f'candleFormat: {self.botState.candleFormat}', file=sys.stderr)
+    #     print('date = liste de toutes les dates (augmente cheque tour)', file=sys.stderr)
+    #     print('high = on s en fou', file=sys.stderr)
+    #     print('low = on s en fou', file=sys.stderr)
+    #     print('open = on s en fou', file=sys.stderr)
+    #     print('close = prix actuel', file=sys.stderr)
+    #     print('volume = on sen fou', file=sys.stderr)
+    #     print(f'candlesTotal: {self.botState.candlesTotal} fin', file=sys.stderr)
+    #     print(f'candlesGiven: {self.botState.candlesGiven} début', file=sys.stderr)
+    #     print(f'initialStack: {self.botState.initialStack}$', file=sys.stderr)
+    #     print(f'transactionFee: {self.botState.transactionFee}', file=sys.stderr)
 
-    def print_market_now(self):
-        print(f'##########################################################################################################################################', file=sys.stderr)
-        print(f'---------------    Market    -----------------------', file=sys.stderr)
-        d = datetime.fromtimestamp(self.botState.date, tz = None)
-        print(f'date: {d}', file=sys.stderr)
-        print(f'stacks: {self.botState.stacks} (portefeille)', file=sys.stderr)
-        print(f'charts: {self.botState.charts}', file=sys.stderr)
-        # debug
-        ###print(f'     BTC_ETH: {self.botState.charts["BTC_ETH"].dates}', file=sys.stderr)
-        #print(f'              {self.botState.charts["BTC_ETH"].highs}', file=sys.stderr)
-        #print(f'              {self.botState.charts["BTC_ETH"].lows}', file=sys.stderr)
-        #print(f'              {self.botState.charts["BTC_ETH"].opens}', file=sys.stderr)
-        ###print(f'              {self.botState.charts["BTC_ETH"].closes}', file=sys.stderr)
-        #print(f'              {self.botState.charts["BTC_ETH"].volumes}', file=sys.stderr)
-        ###print(f'     USDT_ETH: {self.botState.charts["USDT_ETH"].dates}', file=sys.stderr)
-        #print(f'              {self.botState.charts["USDT_ETH"].highs}', file=sys.stderr)
-        #print(f'              {self.botState.charts["USDT_ETH"].lows}', file=sys.stderr)
-        #print(f'              {self.botState.charts["USDT_ETH"].opens}', file=sys.stderr)
-        ###print(f'              {self.botState.charts["USDT_ETH"].closes}', file=sys.stderr)
-        #print(f'              {self.botState.charts["USDT_ETH"].volumes}', file=sys.stderr)
-        ###print(f'     USDT_BTC: {self.botState.charts["USDT_BTC"].dates}', file=sys.stderr)
-        #print(f'              {self.botState.charts["USDT_BTC"].highs}', file=sys.stderr)
-        #print(f'              {self.botState.charts["USDT_BTC"].lows}', file=sys.stderr)
-        #print(f'              {self.botState.charts["USDT_BTC"].opens}', file=sys.stderr)
-        #print(f'              {self.botState.charts["USDT_BTC"].closes}', file=sys.stderr)
-        #print(f'              {self.botState.charts["USDT_BTC"].volumes}', file=sys.stderr)
+    # def print_market_now(self):
+    #     print(f'##########################################################################################################################################', file=sys.stderr)
+    #     print(f'---------------    Market    -----------------------', file=sys.stderr)
+    #     d = datetime.fromtimestamp(self.botState.date, tz = None)
+    #     print(f'date: {d}', file=sys.stderr)
+    #     print(f'stacks: {self.botState.stacks} (portefeille)', file=sys.stderr)
+    #     print(f'charts: {self.botState.charts}', file=sys.stderr)
+    #     # debug
+    #     ###print(f'     BTC_ETH: {self.botState.charts["BTC_ETH"].dates}', file=sys.stderr)
+    #     #print(f'              {self.botState.charts["BTC_ETH"].highs}', file=sys.stderr)
+    #     #print(f'              {self.botState.charts["BTC_ETH"].lows}', file=sys.stderr)
+    #     #print(f'              {self.botState.charts["BTC_ETH"].opens}', file=sys.stderr)
+    #     ###print(f'              {self.botState.charts["BTC_ETH"].closes}', file=sys.stderr)
+    #     #print(f'              {self.botState.charts["BTC_ETH"].volumes}', file=sys.stderr)
+    #     ###print(f'     USDT_ETH: {self.botState.charts["USDT_ETH"].dates}', file=sys.stderr)
+    #     #print(f'              {self.botState.charts["USDT_ETH"].highs}', file=sys.stderr)
+    #     #print(f'              {self.botState.charts["USDT_ETH"].lows}', file=sys.stderr)
+    #     #print(f'              {self.botState.charts["USDT_ETH"].opens}', file=sys.stderr)
+    #     ###print(f'              {self.botState.charts["USDT_ETH"].closes}', file=sys.stderr)
+    #     #print(f'              {self.botState.charts["USDT_ETH"].volumes}', file=sys.stderr)
+    #     ###print(f'     USDT_BTC: {self.botState.charts["USDT_BTC"].dates}', file=sys.stderr)
+    #     #print(f'              {self.botState.charts["USDT_BTC"].highs}', file=sys.stderr)
+    #     #print(f'              {self.botState.charts["USDT_BTC"].lows}', file=sys.stderr)
+    #     #print(f'              {self.botState.charts["USDT_BTC"].opens}', file=sys.stderr)
+    #     #print(f'              {self.botState.charts["USDT_BTC"].closes}', file=sys.stderr)
+    #     #print(f'              {self.botState.charts["USDT_BTC"].volumes}', file=sys.stderr)
 
-    def print_our_indicators(self):
-        print(f'-------------------     Indicators     -------------------', file=sys.stderr)
-        print(f'counter: {self.botState.counter}', file=sys.stderr)
-        print(f'waitTOEnoughData: {self.botState.waitToEnoughData}', file=sys.stderr)
-        print(f'totalMinusFromStart: {self.botState.totalMinusFromStart}', file=sys.stderr)
-        print(f'totalPlusFromStart: {self.botState.totalPlusFromStart}', file=sys.stderr)
+    # def print_our_indicators(self):
+    #     print(f'-------------------     Indicators     -------------------', file=sys.stderr)
+    #     print(f'counter: {self.botState.counter}', file=sys.stderr)
+    #     print(f'waitTOEnoughData: {self.botState.waitToEnoughData}', file=sys.stderr)
+    #     print(f'totalMinusFromStart: {self.botState.totalMinusFromStart}', file=sys.stderr)
+    #     print(f'totalPlusFromStart: {self.botState.totalPlusFromStart}', file=sys.stderr)
 
-        #print(f'last10Moves: {self.botState.last10Moves}', file=sys.stderr)
-        #print(f'averageLast10Moves10: {self.botState.averageLast10Moves10}', file=sys.stderr)
+    #     #print(f'last10Moves: {self.botState.last10Moves}', file=sys.stderr)
+    #     #print(f'averageLast10Moves10: {self.botState.averageLast10Moves10}', file=sys.stderr)
 
-        if (self.botState.goDownGlobaly == True):
-            print(f'goDownGlobaly: {self.botState.goDownGlobaly}', file=sys.stderr)
-        if (self.botState.goUpGlobaly == True):
-            print(f'goUpGlobaly: {self.botState.goUpGlobaly}', file=sys.stderr)
-        if (self.botState.goConstatGlobaly == True):
-            print(f'goConstatGlobaly: {self.botState.goConstatGlobaly}', file=sys.stderr)
+    #     if (self.botState.goDownGlobaly == True):
+    #         print(f'goDownGlobaly: {self.botState.goDownGlobaly}', file=sys.stderr)
+    #     if (self.botState.goUpGlobaly == True):
+    #         print(f'goUpGlobaly: {self.botState.goUpGlobaly}', file=sys.stderr)
+    #     if (self.botState.goConstatGlobaly == True):
+    #         print(f'goConstatGlobaly: {self.botState.goConstatGlobaly}', file=sys.stderr)
 
 
     def get_data_needed(self):
@@ -111,31 +111,31 @@ class Bot:
                 self.botState.goUpGlobaly = True
             self.botState.waitToEnoughData = 0.0
         ###############################        Gagner sur des petites hausses     ##############################################################
-        print(f'current_closing_price: {current_closing_price}', file=sys.stderr)
+        #print(f'current_closing_price: {current_closing_price}', file=sys.stderr)
         self.botState.last5Moves.append(current_closing_price)
-        if (len(self.botState.last5Moves) > 5):
+        if (len(self.botState.last5Moves) > 10):
             del self.botState.last5Moves[0]
         for valeur in self.botState.last5Moves[1:]:
             evolution = (valeur - self.botState.last5Moves[0]) / self.botState.last5Moves[0] * 100
             somme_evolutions += evolution
-        if (len(self.botState.last5Moves) > 4):
+        if (len(self.botState.last5Moves) > 9):
             moyenne_evolution = somme_evolutions / (len(self.botState.last5Moves) - 1)
-            print(f'moyenne_evolution: {moyenne_evolution}', file=sys.stderr)
+            #print(f'moyenne_evolution: {moyenne_evolution}', file=sys.stderr)
             self.botState.moyenneEvolution = moyenne_evolution
 
         self.botState.last10Moves.append(self.botState.last5Moves[0])
-        if (len(self.botState.last10Moves) > 5):
+        if (len(self.botState.last10Moves) > 10):
             del self.botState.last10Moves[0]
         for valeur in self.botState.last10Moves[1:]:
             evolution = (valeur - self.botState.last10Moves[0]) / self.botState.last10Moves[0] * 100
             somme_evolutions_10 += evolution
-        if (len(self.botState.last10Moves) > 4):
+        if (len(self.botState.last10Moves) > 9):
             moyenne_evolution_10 = somme_evolutions_10 / (len(self.botState.last10Moves) - 1)
-            print(f'moyenne_evolution: {moyenne_evolution_10}', file=sys.stderr)
+            #print(f'moyenne_evolution: {moyenne_evolution_10}', file=sys.stderr)
             self.botState.moyenneEvolution10 = moyenne_evolution_10
-            print(f'last5moves: {self.botState.last5Moves}', file=sys.stderr)
-            print(f'last10moves: {self.botState.last10Moves}', file=sys.stderr)
-        
+            #print(f'last5moves: {self.botState.last5Moves}', file=sys.stderr)
+            #print(f'last10moves: {self.botState.last10Moves}', file=sys.stderr)
+
 
     def make_decision_buy_or_sell(self):
         dollars = self.botState.stacks["USDT"]
@@ -150,35 +150,35 @@ class Bot:
             sell = True
         else:
             sell = False
-        if (len(self.botState.last5Moves) >= 5 and len(self.botState.last10Moves) >= 5 and self.botState.moyenneEvolution10 < 0.5 and self.botState.moyenneEvolution > 2.5):
+        if (len(self.botState.last5Moves) >= 10 and len(self.botState.last10Moves) >= 10 and self.botState.moyenneEvolution10 < 0 and self.botState.moyenneEvolution > 2.5):
             buy = True
         else:
             buy = False
         if (dollars > 1050):
             buy = False
         if (sell == True and BTC > 0):
-            print(f'**************', file=sys.stderr)
-            print(f'** {self.botState.counterBuySell}[SELL]', file=sys.stderr)
-            print(f'** sellPrise: {current_closing_price}', file=sys.stderr)
-            print(f'** buyPrise: {self.botState.buyPrise}', file=sys.stderr)
-            print(f'** last10Moves: {self.botState.last10Moves}', file=sys.stderr)
-            print(f'** averageLast10Moves10: {self.botState.averageLast10Moves10}', file=sys.stderr)
-            print(f'sell USDT_BTC {BTC}', flush=True)
-            print(f'**************', file=sys.stderr)
+            # print(f'**************', file=sys.stderr)
+            # print(f'** {self.botState.counterBuySell}[SELL]', file=sys.stderr)
+            # print(f'** sellPrise: {current_closing_price}', file=sys.stderr)
+            # print(f'** buyPrise: {self.botState.buyPrise}', file=sys.stderr)
+            # print(f'** last10Moves: {self.botState.last10Moves}', file=sys.stderr)
+            # print(f'** averageLast10Moves10: {self.botState.averageLast10Moves10}', file=sys.stderr)
+            # print(f'sell USDT_BTC {BTC}', flush=True)
+            # print(f'**************', file=sys.stderr)
             self.botState.profit += (current_closing_price - self.botState.buyPrise) * 0.20
             self.botState.counterBuySell += 1
             return
         if (buy == True and dollars > 10):
-            print(f'***************', file=sys.stderr)
-            print(f'** {self.botState.counterBuySell}[BUY]', file=sys.stderr)
-            print(f'** buyPrise: {current_closing_price}', file=sys.stderr)
-            print(f'** last10Moves: {self.botState.last10Moves}', file=sys.stderr)
-            print(f'** averageLast10Moves10: {self.botState.averageLast10Moves10}', file=sys.stderr)
-            print(f'buy USDT_BTC {affordable}', flush=True)
-            print(f'**************', file=sys.stderr)
+            # print(f'***************', file=sys.stderr)
+            # print(f'** {self.botState.counterBuySell}[BUY]', file=sys.stderr)
+            # print(f'** buyPrise: {current_closing_price}', file=sys.stderr)
+            # print(f'** last10Moves: {self.botState.last10Moves}', file=sys.stderr)
+            # print(f'** averageLast10Moves10: {self.botState.averageLast10Moves10}', file=sys.stderr)
+            # print(f'buy USDT_BTC {affordable}', flush=True)
+            # print(f'**************', file=sys.stderr)
             self.botState.buyPrise = current_closing_price
             return
-        print("no_moves", flush=True)
+        #print("no_moves", flush=True)
 
 
 
@@ -186,20 +186,17 @@ class Bot:
         tmp = info.split(" ")
         if tmp[0] == "settings":
             self.botState.update_settings(tmp[1], tmp[2])
-            self.print_general_information()
         if tmp[0] == "update":
             if tmp[1] == "game":
                 self.botState.update_game(tmp[2], tmp[3])
         if tmp[0] == "action":
-            self.print_market_now()
             #if dollars < 100:
             #    print("no_moves", flush=True)
             #else:
             #    print(f'buy USDT_BTC {0.5 * affordable}', flush=True)
             self.get_data_needed()
-            self.print_our_indicators()
             self.make_decision_buy_or_sell()
-            print(f'profit: {self.botState.profit}', file=sys.stderr)
+            #print(f'profit: {self.botState.profit}', file=sys.stderr)
 
 
 
